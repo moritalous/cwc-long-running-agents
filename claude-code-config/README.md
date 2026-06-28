@@ -1,8 +1,8 @@
-# Claude Code config: long-running primitives
+# Claude Code 設定：長時間稼働プリミティブ
 
-Example implementations of the long-running primitives as native Claude Code hooks. Copy `.claude/` into your project as a starting point and adapt the file paths and matching rules to fit.
+長時間稼働プリミティブをネイティブの Claude Code フックとして実装したサンプルです。`.claude/` をプロジェクトにコピーして出発点とし、ファイルパスやマッチングルールをプロジェクトに合わせて調整してください。
 
-**Requires:** `bash`, `git`, `python3` (the hooks parse JSON via python3; without it they silently no-op).
+**必要環境：** `bash`、`git`、`python3`（フックは python3 で JSON をパースします。python3 がない場合、フックは何もせずに終了します）。
 
 ```bash
 cp -r .claude/ /path/to/your/project/
@@ -10,20 +10,20 @@ chmod +x /path/to/your/project/.claude/hooks/*.sh
 cd /path/to/your/project && claude
 ```
 
-| File | Primitive |
+| ファイル | プリミティブ |
 |---|---|
-| `.claude/hooks/kill-switch.sh` | Halt every tool call while `./AGENT_STOP` exists |
-| `.claude/hooks/steer.sh` | Surface `./STEER.md` content to the agent once, then clear it |
-| `.claude/hooks/track-read.sh` + `verify-gate.sh` | Deny marking a test passing until evidence (screenshot/console log) has been Read |
-| `.claude/hooks/commit-on-stop.sh` | Commit at the end of every session |
-| `.claude/CLAUDE.md` | Progress-file convention, one-feature-at-a-time, proof-before-passing |
+| `.claude/hooks/kill-switch.sh` | `./AGENT_STOP` が存在する間、すべてのツール呼び出しを停止 |
+| `.claude/hooks/steer.sh` | `./STEER.md` の内容をエージェントに一度だけ通知し、その後クリア |
+| `.claude/hooks/track-read.sh` + `verify-gate.sh` | エビデンス（スクリーンショット／コンソールログ）が Read されるまで、テストの合格マークを拒否 |
+| `.claude/hooks/commit-on-stop.sh` | 各セッション終了時にコミット |
+| `.claude/CLAUDE.md` | 進捗ファイルの慣例、一度に1機能ずつ、合格前にエビデンスを確認 |
 
-The verify gate guards a results file you create in your project (default name `test-results.json`; override with `RESULTS_FILE`). Shape it however you like; the hook only cares that the file exists and that the agent opened evidence before touching it. A minimal starting point:
+検証ゲートは、プロジェクト内に作成する結果ファイル（デフォルト名は `test-results.json`、`RESULTS_FILE` で上書き可能）を保護します。形式は自由です。フックが関心を持つのは、ファイルが存在すること、そしてエージェントがファイルを変更する前にエビデンスを開いていることだけです。最小限の開始例：
 
 ```json
 { "feature-1": { "passes": false }, "feature-2": { "passes": false } }
 ```
 
-The gate tracks evidence at the session level (any screenshot opened unlocks one write). For per-test evidence tracking, extend `track-read.sh` to record which test ID each screenshot belongs to and have `verify-gate.sh` match on that.
+ゲートはセッションレベルでエビデンスを追跡します（スクリーンショットを開くと1回の書き込みが許可されます）。テストごとのエビデンス追跡を行うには、`track-read.sh` を拡張して各スクリーンショットが属するテスト ID を記録し、`verify-gate.sh` でそれに基づいてマッチングさせてください。
 
-For unattended multi-session runs, pair this config with the [`ralph-loop`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop) plugin or a wrapper script that calls `claude -p "continue from PROGRESS.md"` in a loop.
+無人のマルチセッション実行には、この設定と [`ralph-loop`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop) プラグイン、または `claude -p "continue from PROGRESS.md"` をループ内で呼び出すラッパースクリプトを組み合わせてください。
